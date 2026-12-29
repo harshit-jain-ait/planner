@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Environment variables (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json

@@ -1,272 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Lead Desk – Insurance lead manager</title>
-<meta name="claude:search" content="Lead Desk is a CRM-style lead manager for insurance advisors and agents. Add leads with phone, product interest, budget and follow-up date, track them through a sales pipeline, call or WhatsApp them, and export the list to Excel or PDF. Works on phones and desktops. Similar to a simple insurance agent CRM or lead tracker.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B6E6E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<style>
-:root{--bg:#EFF3F5;--surface:#fff;--ink:#10242F;--muted:#5A6E7A;--line:#D5DEE3;--accent:#0B6E6E;--accent-ink:#fff;--warn:#B45309;--danger:#B3261E;--field:#F7FAFB;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1A21;--surface:#14262F;--ink:#E6EEF2;--muted:#93A8B3;--line:#264451;--accent:#3FB8B0;--accent-ink:#06201F;--warn:#F0B35A;--danger:#FF8A80;--field:#0F1F27;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0D1A21;--surface:#14262F;--ink:#E6EEF2;--muted:#93A8B3;--line:#264451;--accent:#3FB8B0;--accent-ink:#06201F;--warn:#F0B35A;--danger:#FF8A80;--field:#0F1F27;color-scheme:dark}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 96px}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
-h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:.9rem;margin:2px 0 0}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:1.5rem;font-weight:700;line-height:1.1}
-.stat span{font-size:.8rem;color:var(--muted)}
-.stat.due b{color:var(--warn)}
-.pipe{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line);margin:0 0 10px}
-.pipe i{display:block;height:100%}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
-.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-size:.9rem;font-weight:500;min-height:40px;display:flex;align-items:center;gap:7px}
-.chip .dot{width:9px;height:9px;border-radius:50%}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bar{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
-.bar .row{display:flex;gap:8px;flex-wrap:wrap}
-.bar .row>*{flex:1 1 130px}
-input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-textarea{min-height:84px;resize:vertical}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sc,var(--line));border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.card h3{margin:0;font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
-.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.meta{font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
-.meta b{color:var(--ink);font-weight:600}
-.fu{font-size:.88rem;font-weight:600}
-.fu.late{color:var(--danger)}.fu.today{color:var(--warn)}
-.note{font-size:.88rem;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
-.acts a,.acts button{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--field);border-radius:9px;padding:9px 10px;font-size:.88rem;font-weight:600;min-height:40px}
-.card select.q{width:auto;min-height:36px;padding:4px 8px;font-size:.85rem}
-.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:32px 16px;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:4px}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:99px;padding:14px 22px;z-index:5}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,100%);max-height:92vh;background:var(--surface);color:var(--ink)}
-dialog::backdrop{background:rgba(5,15,20,.6)}
-dialog form{display:flex;flex-direction:column;max-height:92vh}
-.dh{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center}
-.dh h2{margin:0;font-size:1.2rem}
-.db{padding:8px 16px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.db .full{grid-column:1/-1}
-.db label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:5px}
-.err{color:var(--danger);font-weight:500;font-size:.8rem;min-height:1em}
-.df{padding:12px 16px 16px;display:flex;gap:8px;justify-content:flex-end}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20;max-width:90%;text-align:center}
-.toast[hidden]{display:none}
-.ex{display:flex;gap:8px}
-@media (max-width:560px){
- dialog{margin:auto 0 0;border-radius:16px 16px 0 0;max-height:94vh}
- .db{grid-template-columns:1fr}
- .stat b{font-size:1.25rem}
- .ex .btn{flex:1}
-}
-@media (min-width:700px){.fab{position:static;box-shadow:none;border-radius:10px;padding:10px 14px}.wrap{padding-bottom:32px}.bar{grid-template-columns:1fr auto}}
-</style>
+  <meta charset="utf-8" />
+  <title>Lead Desk – Insurance Lead Manager</title>
+  <meta
+    name="description"
+    content="Lead Desk is a secure, multi-user insurance CRM for managing prospects, follow-ups, sales pipelines, and Excel/PDF exports."
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071B3A" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
+  />
 </head>
 <body>
-<div class="wrap">
- <header>
-  <div><h1>Lead Desk</h1><p class="sub" id="today"></p></div>
-  <button class="btn primary fab" id="addBtn" type="button">+ Add lead</button>
- </header>
-
- <section class="stats" aria-label="Summary">
-  <div class="stat"><b id="sTotal">0</b><span>Total leads</span></div>
-  <div class="stat due"><b id="sDue">0</b><span>Follow-ups due</span></div>
-  <div class="stat"><b id="sWon">₹0</b><span>Won premium / yr</span></div>
- </section>
-
- <div class="pipe" id="pipe" aria-hidden="true"></div>
- <div class="chips" id="chips" role="group" aria-label="Filter by stage"></div>
-
- <div class="bar">
-  <div class="row">
-   <input id="q" type="search" placeholder="Search name, phone, city or notes" aria-label="Search leads">
-   <select id="fp" aria-label="Filter by product"></select>
+  <div id="app" aria-live="off">
+    <div class="ld-boot" role="status" aria-live="polite">
+      <div class="ld-spinner" aria-hidden="true"></div>
+      <span>Loading Lead Desk…</span>
+    </div>
   </div>
-  <div class="ex">
-   <button class="btn" type="button" id="xl">Excel</button>
-   <button class="btn" type="button" id="pdf">PDF</button>
-  </div>
- </div>
-
- <div class="grid" id="list"></div>
-</div>
-
-<dialog id="dlg">
- <form id="f" novalidate method="dialog">
-  <div class="dh"><h2 id="dt">Add lead</h2><button class="btn" type="button" id="cx" aria-label="Close">Close</button></div>
-  <div class="db">
-   <label class="full">Full name<input name="name" autocomplete="off" required><span class="err" data-e="name"></span></label>
-   <label>Phone<input name="phone" type="tel" inputmode="tel" required><span class="err" data-e="phone"></span></label>
-   <label>Email<input name="email" type="email" inputmode="email"></label>
-   <label>City<input name="city"></label>
-   <label>Product interest<select name="product"></select></label>
-   <label>Lead source<select name="source"></select></label>
-   <label>Stage<select name="status"></select></label>
-   <label>Budget (₹ per year)<input name="budget" type="number" inputmode="numeric" min="0"></label>
-   <label>Next follow-up<input name="followup" type="date"></label>
-   <label class="full">Notes<textarea name="notes" placeholder="Family details, existing policies, best time to call"></textarea></label>
-  </div>
-  <div class="df"><button class="btn" type="button" id="cx2">Cancel</button><button class="btn primary" type="submit">Save lead</button></div>
- </form>
-</dialog>
-
-<dialog id="cd">
- <div class="dh"><h2>Delete this lead?</h2></div>
- <div class="db"><p class="full" id="cdt" style="margin:0"></p></div>
- <div class="df"><button class="btn" type="button" id="cdn">Keep lead</button><button class="btn danger" type="button" id="cdy">Delete lead</button></div>
-</dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-<script>
-var STATUSES=["New","Contacted","Follow-up","Proposal sent","Won","Lost"];
-var COLORS={"New":"#3B82F6","Contacted":"#8B5CF6","Follow-up":"#E08A1E","Proposal sent":"#0EA5A4","Won":"#2E9E5B","Lost":"#8A97A0"};
-var PRODUCTS=["Term life","Life / savings","Health","Motor","Investment / ULIP","Pension","Home","Travel","Business"];
-var SOURCES=["Referral","Walk-in","Social media","Website","Cold call","Event","Other"];
-var KEY="leaddesk:v1";
-var leads=load(), stage="All", editId=null, delId=null;
-var $=function(s){return document.querySelector(s)};
-
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[]}catch(e){return []}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(leads))}catch(e){toast("Couldn’t save on this device. Export to Excel to keep a copy.")}}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function fmtDate(s){if(!s)return"";var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
-function inr(n){return"₹"+Number(n||0).toLocaleString("en-IN")}
-function toast(m){var t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3500)}
-function opts(arr,first){return(first?'<option value="">'+first+"</option>":"")+arr.map(function(a){return'<option>'+esc(a)+"</option>"}).join("")}
-
-function filtered(){
- var q=$("#q").value.trim().toLowerCase(),fp=$("#fp").value;
- return leads.filter(function(l){
-  if(stage!=="All"&&l.status!==stage)return false;
-  if(fp&&l.product!==fp)return false;
-  if(q&&[l.name,l.phone,l.city,l.notes,l.email].join(" ").toLowerCase().indexOf(q)<0)return false;
-  return true}).sort(function(a,b){
-   var x=a.followup||"9999",y=b.followup||"9999";
-   return x<y?-1:x>y?1:(b.created||0)-(a.created||0)});
-}
-
-function render(){
- var t=today(),due=0,won=0,counts={};
- STATUSES.forEach(function(s){counts[s]=0});
- leads.forEach(function(l){counts[l.status]=(counts[l.status]||0)+1;
-  if(l.followup&&l.followup<=t&&l.status!=="Won"&&l.status!=="Lost")due++;
-  if(l.status==="Won")won+=Number(l.budget)||0});
- $("#sTotal").textContent=leads.length;$("#sDue").textContent=due;$("#sWon").textContent=inr(won);
- $("#pipe").innerHTML=leads.length?STATUSES.map(function(s){return'<i style="width:'+(counts[s]/leads.length*100)+"%;background:"+COLORS[s]+'"></i>'}).join(""):"";
- $("#chips").innerHTML=["All"].concat(STATUSES).map(function(s){
-  var n=s==="All"?leads.length:counts[s];
-  return'<button type="button" class="chip" data-stage="'+esc(s)+'" aria-pressed="'+(stage===s)+'">'+(s==="All"?"":'<span class="dot" style="background:'+COLORS[s]+'"></span>')+esc(s)+" "+n+"</button>"}).join("");
- var list=filtered(),el=$("#list");
- if(!list.length){
-  el.innerHTML='<div class="empty" style="grid-column:1/-1"><b>'+(leads.length?"No leads match":"No leads yet")+"</b>"+(leads.length?"Try a different search or stage.":"Tap Add lead to save your first prospect. Everything is stored on this device.")+"</div>";return}
- el.innerHTML=list.map(function(l){
-  var fu="";
-  if(l.followup){var c=l.followup<t?"late":l.followup===t?"today":"";
-   fu='<div class="fu '+c+'">'+(c==="late"?"Overdue: ":c==="today"?"Today: ":"Follow up: ")+fmtDate(l.followup)+"</div>"}
-  var ph=String(l.phone||"").replace(/\D/g,""),wa=ph.length===10?"91"+ph:ph;
-  return'<article class="card" style="--sc:'+(COLORS[l.status]||"#8A97A0")+'"><div class="top"><h3>'+esc(l.name)+'</h3><select class="q" data-id="'+l.id+'" aria-label="Stage for '+esc(l.name)+'">'+STATUSES.map(function(s){return"<option"+(s===l.status?" selected":"")+">"+s+"</option>"}).join("")+"</select></div>"+
-  '<div class="meta"><span><b>'+esc(l.product)+"</b></span>"+(l.city?"<span>"+esc(l.city)+"</span>":"")+(l.budget?"<span>"+inr(l.budget)+"/yr</span>":"")+(l.source?"<span>"+esc(l.source)+"</span>":"")+"</div>"+
-  '<div class="meta"><span>'+esc(l.phone)+"</span>"+(l.email?"<span>"+esc(l.email)+"</span>":"")+"</div>"+fu+
-  (l.notes?'<p class="note">'+esc(l.notes)+"</p>":"")+
-  '<div class="acts"><a href="tel:'+esc(ph)+'">Call</a><a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-act="edit" data-id="'+l.id+'">Edit</button><button type="button" data-act="del" data-id="'+l.id+'">Delete</button></div></article>'}).join("");
-}
-
-function openForm(id){
- editId=id||null;var f=$("#f"),l=id?leads.filter(function(x){return x.id===id})[0]:null;
- f.reset();document.querySelectorAll(".err").forEach(function(e){e.textContent=""});
- $("#dt").textContent=l?"Edit lead":"Add lead";
- var d=l||{status:"New",product:PRODUCTS[0],source:SOURCES[0]};
- ["name","phone","email","city","product","source","status","budget","followup","notes"].forEach(function(k){f.elements[k].value=d[k]==null?"":d[k]});
- $("#dlg").showModal();
-}
-function closeForm(){$("#dlg").close()}
-
-$("#f").addEventListener("submit",function(e){
- e.preventDefault();var f=e.target,v={},ok=true;
- ["name","phone","email","city","product","source","status","budget","followup","notes"].forEach(function(k){v[k]=f.elements[k].value.trim()});
- var ne=document.querySelector('[data-e="name"]'),pe=document.querySelector('[data-e="phone"]');
- ne.textContent=v.name?"":"Enter the lead’s name.";if(!v.name)ok=false;
- var digits=v.phone.replace(/\D/g,"");
- pe.textContent=digits.length>=10?"":"Enter a phone number with at least 10 digits.";if(digits.length<10)ok=false;
- if(!ok)return;
- if(editId){leads=leads.map(function(l){return l.id===editId?Object.assign({},l,v):l})}
- else{v.id="l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);v.created=Date.now();leads.push(v)}
- persist();closeForm();render();toast(editId?"Lead updated":"Lead saved");
-});
-
-document.addEventListener("click",function(e){
- var c=e.target.closest("[data-stage]");if(c){stage=c.dataset.stage;render();return}
- var b=e.target.closest("[data-act]");if(!b)return;
- if(b.dataset.act==="edit")openForm(b.dataset.id);
- if(b.dataset.act==="del"){delId=b.dataset.id;var l=leads.filter(function(x){return x.id===delId})[0];$("#cdt").textContent=l.name+" will be removed from this device. Export first if you need a copy.";$("#cd").showModal()}
-});
-document.addEventListener("change",function(e){
- if(e.target.classList.contains("q")){var id=e.target.dataset.id;leads=leads.map(function(l){return l.id===id?Object.assign({},l,{status:e.target.value}):l});persist();render();toast("Stage updated")}
-});
-$("#cdy").onclick=function(){leads=leads.filter(function(l){return l.id!==delId});persist();$("#cd").close();render();toast("Lead deleted")};
-$("#cdn").onclick=function(){$("#cd").close()};
-$("#addBtn").onclick=function(){openForm()};
-$("#cx").onclick=closeForm;$("#cx2").onclick=closeForm;
-$("#q").addEventListener("input",render);$("#fp").addEventListener("change",render);
-
-/* Exports */
-var dlP=(window.claude&&claude.use)?claude.use("downloads").catch(function(){return null}):Promise.resolve(null);
-async function saveFile(name,data){
- var dl=await dlP;
- if(!dl){toast("Saving files isn’t available in this view. Open the link in your browser or the Claude app.");return}
- try{await dl.save({filename:name,data:data});toast("Saved "+name)}
- catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="host_unavailable"?"This app can’t save files. Open the link in a browser to export.":"Couldn’t save the file. Try again.")}
-}
-function stamp(){return today()}
-$("#xl").onclick=function(){
- var list=filtered();if(!list.length){toast("No leads to export.");return}
- if(typeof XLSX==="undefined"){toast("Excel export couldn’t load. Check your connection and reload.");return}
- var rows=list.map(function(l,i){return{"#":i+1,"Name":l.name,"Phone":l.phone,"Email":l.email||"","City":l.city||"","Product":l.product,"Source":l.source||"","Stage":l.status,"Budget (Rs/yr)":Number(l.budget)||0,"Next follow-up":l.followup?fmtDate(l.followup):"","Notes":l.notes||"","Added on":l.created?new Date(l.created).toLocaleDateString("en-IN"):""}});
- var ws=XLSX.utils.json_to_sheet(rows);
- ws["!cols"]=[5,22,15,24,14,18,14,14,14,16,40,12].map(function(w){return{wch:w}});
- var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Leads");
- saveFile("leads-"+stamp()+".xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
-};
-$("#pdf").onclick=function(){
- var list=filtered();if(!list.length){toast("No leads to export.");return}
- if(!window.jspdf){toast("PDF export couldn’t load. Check your connection and reload.");return}
- var doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
- doc.setFontSize(16);doc.text("Insurance leads",40,40);
- doc.setFontSize(9);doc.setTextColor(100);doc.text(list.length+" leads · "+fmtDate(today())+(stage!=="All"?" · Stage: "+stage:""),40,56);
- doc.autoTable({startY:70,margin:{left:40,right:40},styles:{fontSize:8,cellPadding:4},headStyles:{fillColor:[11,110,110]},
-  head:[["#","Name","Phone","City","Product","Stage","Budget (Rs/yr)","Follow-up","Notes"]],
-  body:list.map(function(l,i){return[i+1,l.name,l.phone,l.city||"",l.product,l.status,l.budget?Number(l.budget).toLocaleString("en-IN"):"",l.followup?fmtDate(l.followup):"",l.notes||""]}),
-  columnStyles:{8:{cellWidth:200}}});
- saveFile("leads-"+stamp()+".pdf",doc.output("arraybuffer"));
-};
-
-/* Init */
-$("#today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
-$("#fp").innerHTML=opts(PRODUCTS,"All products");
-var F=$("#f").elements;F.product.innerHTML=opts(PRODUCTS);F.source.innerHTML=opts(SOURCES);F.status.innerHTML=opts(STATUSES);
-render();
-</script>
+  <div class="ld-toast" id="ld-toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
